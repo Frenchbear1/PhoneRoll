@@ -2,8 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, MutableRefObject, PointerEvent as ReactPointerEvent, ReactNode } from "react";
+import { ToolsScreen } from "./tools";
+import type { ScaleSource } from "./tools";
 
-type Screen = "measure" | "calibration" | "settings" | "memory";
+type Screen = "measure" | "calibration" | "settings" | "memory" | "tools";
 type Orientation = "face_up" | "face_down" | "top_edge" | "bottom_edge" | "left_edge" | "right_edge" | "unknown";
 type TapeEdge = "bottom" | "right" | "top" | "left";
 type EngineState = "idle" | "arming" | "ready" | "moving" | "cooldown";
@@ -34,6 +36,7 @@ const STORE = {
   calibration: "phoneroll.tape-calibration.v3",
   legacyCalibration: "phoneroll.tape-calibration.v2",
   rulerScale: "phoneroll.ruler-scale.v1",
+  scaleSource: "phoneroll.scale-source.v1",
   settings: "phoneroll.settings.v1",
   memory: "phoneroll.measurement-memory.v1",
 };
@@ -357,6 +360,7 @@ class QuarterTurnEngine {
 export default function Home() {
   const [screen, setScreen] = useState<Screen>("measure");
   const [rulerScale, setRulerScale] = useState(3.78);
+  const [scaleSource, setScaleSource] = useState<ScaleSource>("tape");
   const [calibration, setCalibration] = useState<number[]>([0, 0, 0, 0]);
   const [calibrationOrder, setCalibrationOrder] = useState<Orientation[]>([]);
   const [zeroAlignment, setZeroAlignment] = useState<number | null>(null);
@@ -417,6 +421,7 @@ export default function Home() {
     zeroAlignmentRef.current = savedCalibration.zeroOffset;
     setAutoRadius(autoCornerRadius());
     setRulerScale(clamp(Number.isFinite(savedScale) ? savedScale : 3.78, 2.5, 10));
+    setScaleSource(localStorage.getItem(STORE.scaleSource) === "card" ? "card" : "tape");
     setCalibration(savedCalibration.values);
     setCalibrationOrder(savedCalibration.orientationOrder);
     setZeroAlignment(savedCalibration.zeroOffset);
@@ -697,6 +702,20 @@ export default function Home() {
     homeRoll.current = { orientation: "unknown", acceptedAt: 0 };
     setScreen("memory");
   };
+  const openTools = () => {
+    detector.current.stop();
+    homeRoll.current = { orientation: "unknown", acceptedAt: 0 };
+    setScreen("tools");
+  };
+  const saveCardScale = (nextScale: number) => {
+    setRulerScale(clamp(nextScale, 2.5, 10));
+    setScaleSource("card");
+    localStorage.setItem(STORE.scaleSource, "card");
+  };
+  const saveToolMemory = (parts: string[]) => {
+    if (!parts.length) return;
+    setMemoryEntries((current) => [{ id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`, parts, savedAt: Date.now() }, ...current]);
+  };
   const goToMeasure = () => {
     resetTapeZero();
     setScreen("measure");
@@ -826,14 +845,15 @@ export default function Home() {
   const precisionIsDifference = Boolean(precisionReading && precisionSecondReading);
 
   return <main className="app-shell">
-    {screen === "measure" && <MeasureScreen calibrated={calibration.every((value) => value > 0)} edge={measureEdge} motionEnabled={motionEnabled} manualAdvance={settings.manualAdvance} motionNotice={motionNotice} precisionReading={precisionReading} precisionSecondReading={precisionSecondReading} precisionDisplayLabel={precisionDisplayLabel} precisionIsDifference={precisionIsDifference} precisionFrozen={precisionFrozen} draftMeasurements={draftMeasurements} onPrecisionPoint={capturePrecisionReading} onPrecisionFreeze={freezePrecisionReading} onPrecisionDismiss={dismissPrecisionReading} onSaveMeasurement={saveMemoryReading} onAddMeasurementPart={addMemoryPart} onEnableMotion={enableMotion} onMemory={openMemory} onSettings={openSettings}>{sharedTape(false, measureEdge)}</MeasureScreen>}
-    {screen === "calibration" && <CalibrationScreen phase={calibrationPhase} detectedOrientation={detectedOrientation} turns={calibrationTurns} notice={calibrationNotice} rulerScale={rulerScale} onScale={(value) => setRulerScale(clamp(value, 2.5, 10))} onSaveScale={saveScale} onCaptureStart={captureStart} onSaveAlignment={saveAlignment} onBack={goToMeasure} onFinish={goToMeasure}>{sharedTape(true, calibrationPhase === "rolling" ? tapeEdgeForOrientation(detectedOrientation) : "bottom", false, false, false)}</CalibrationScreen>}
+    {screen === "measure" && <MeasureScreen calibrated={calibration.every((value) => value > 0)} edge={measureEdge} motionEnabled={motionEnabled} manualAdvance={settings.manualAdvance} motionNotice={motionNotice} precisionReading={precisionReading} precisionSecondReading={precisionSecondReading} precisionDisplayLabel={precisionDisplayLabel} precisionIsDifference={precisionIsDifference} precisionFrozen={precisionFrozen} draftMeasurements={draftMeasurements} onPrecisionPoint={capturePrecisionReading} onPrecisionFreeze={freezePrecisionReading} onPrecisionDismiss={dismissPrecisionReading} onSaveMeasurement={saveMemoryReading} onAddMeasurementPart={addMemoryPart} onEnableMotion={enableMotion} onMemory={openMemory} onTools={openTools} onSettings={openSettings}>{sharedTape(false, measureEdge)}</MeasureScreen>}
+    {screen === "calibration" && <CalibrationScreen phase={calibrationPhase} detectedOrientation={detectedOrientation} turns={calibrationTurns} notice={calibrationNotice} rulerScale={rulerScale} onScale={(value) => { setRulerScale(clamp(value, 2.5, 10)); setScaleSource("tape"); localStorage.setItem(STORE.scaleSource, "tape"); }} onSaveScale={saveScale} onCaptureStart={captureStart} onSaveAlignment={saveAlignment} onBack={goToMeasure} onFinish={goToMeasure}>{sharedTape(true, calibrationPhase === "rolling" ? tapeEdgeForOrientation(detectedOrientation) : "bottom", false, false, false)}</CalibrationScreen>}
     {screen === "settings" && <SettingsScreen calibrated={calibration.every((value) => value > 0)} autoRadius={autoRadius} settings={settings} onChangeSettings={updateSettings} onReset={resetCalibration} onCalibrate={openCalibration} onBack={goToMeasure} />}
+    {screen === "tools" && <ToolsScreen scale={rulerScale} scaleSource={scaleSource} formatLength={(mm) => formatMeasurement(mm, settings.units)} onScale={saveCardScale} onSaveMemory={saveToolMemory} onBack={goToMeasure} />}
     {screen === "memory" && <MemoryScreen entries={memoryEntries} onDelete={(ids) => setMemoryEntries((current) => current.filter((entry) => !ids.includes(entry.id)))} onBack={goToMeasure} />}
   </main>;
 }
 
-function MeasureScreen({ calibrated, edge, motionEnabled, manualAdvance, motionNotice, precisionReading, precisionSecondReading, precisionDisplayLabel, precisionIsDifference, precisionFrozen, draftMeasurements, onPrecisionPoint, onPrecisionFreeze, onPrecisionDismiss, onSaveMeasurement, onAddMeasurementPart, onEnableMotion, onMemory, onSettings, children }: {
+function MeasureScreen({ calibrated, edge, motionEnabled, manualAdvance, motionNotice, precisionReading, precisionSecondReading, precisionDisplayLabel, precisionIsDifference, precisionFrozen, draftMeasurements, onPrecisionPoint, onPrecisionFreeze, onPrecisionDismiss, onSaveMeasurement, onAddMeasurementPart, onEnableMotion, onMemory, onTools, onSettings, children }: {
   calibrated: boolean;
   edge: TapeEdge;
   motionEnabled: boolean;
@@ -852,6 +872,7 @@ function MeasureScreen({ calibrated, edge, motionEnabled, manualAdvance, motionN
   onAddMeasurementPart: () => void;
   onEnableMotion: () => Promise<boolean>;
   onMemory: () => void;
+  onTools: () => void;
   onSettings: () => void;
   children: ReactNode;
 }) {
@@ -907,6 +928,7 @@ function MeasureScreen({ calibrated, edge, motionEnabled, manualAdvance, motionN
         {motionNotice && !manualAdvance && !motionEnabled && <span className="rolling-warning">{motionNotice}</span>}
       </div>
       <div className="home-actions" aria-label="PhoneRoll controls">
+        <button className="home-icon-button tools-icon" aria-label="Caliper tools" title="Caliper tools" onClick={onTools} />
         <button className="home-icon-button memory-icon" aria-label="Measurement memory" title="Measurement memory" onClick={onMemory} />
         <button className="home-icon-button settings-icon" aria-label="Settings" title="Settings" onClick={onSettings}>⚙</button>
       </div>

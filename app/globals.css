@@ -109,3 +109,80 @@ button { cursor: pointer; }
 .corner-row { flex-wrap: wrap; }
 .corner-control { display: flex; align-items: center; gap: 12px; width: 100%; }
 .corner-slider { flex: 1 1 auto; margin: 2px 0 0; }
+
+/* Caliper tools: the screen as a measuring jaw. */
+.home-icon-button.tools-icon::before { content: ""; width: 14px; height: 14px; border: 2px solid currentColor; border-radius: 50%; }
+.home-icon-button.tools-icon::after { content: ""; position: absolute; width: 22px; height: 2px; border-radius: 999px; background: currentColor; transform: rotate(-45deg); }
+.tools-screen { min-height: var(--app-height); height: var(--app-height); overflow-y: auto; padding-bottom: calc(40px + var(--safe-bottom)); background: radial-gradient(circle at 50% -30%, #29281c 0%, #080909 51%); }
+.tools-card { max-width: 590px; margin: 13px auto 0; padding: 0 20px 18px; }
+.tools-card h1 { margin: 0 0 10px; font-size: 29px; letter-spacing: -.05em; }
+.tools-card > p { margin: 0 0 18px; color: #afb0aa; font-size: 14px; line-height: 1.45; }
+.tools-card .step-count { margin-bottom: 8px; }
+.tool-scale { padding: 14px; }
+.tool-scale > strong { display: block; font-size: 14px; }
+.tool-scale.ok > strong { color: #72d993; }
+.tool-scale.warn > strong { color: #e3be3d; }
+.tool-scale p { margin: 6px 0 12px; color: #999b94; font-size: 12px; line-height: 1.4; }
+.tool-scale .tool-saved { color: #72d993; }
+.tools-wide-button { width: 100%; }
+.tool-list { overflow: hidden; border: 1px solid #343636; border-radius: 14px; background: rgba(25,27,28,.8); }
+.tool-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 14px; border: 0; border-bottom: 1px solid #343636; background: transparent; color: inherit; text-align: left; }
+.tool-row:last-child { border-bottom: 0; }
+.tool-row strong { display: block; color: #f0f0e9; font-size: 15px; }
+.tool-row span { display: block; margin-top: 3px; color: #999b94; font-size: 12px; line-height: 1.3; }
+.tool-row em { color: #e3be3d; font-size: 22px; font-style: normal; }
+.tool-option-group { display: grid; gap: 9px; margin: 0 0 20px; padding: 14px; border: 1px solid #343636; border-radius: 14px; background: rgba(25,27,28,.8); }
+.tool-option-group strong { font-size: 14px; }
+.tool-option-group > span { color: #999b94; font-size: 12px; line-height: 1.4; }
+.tool-segmented { width: max-content; }
+.tool-segmented button { padding: 0 12px; }
+.tool-result-hero { display: grid; gap: 6px; margin: 0 0 18px; }
+.tool-result-hero strong { color: #f5f3e7; font-size: 54px; letter-spacing: -.06em; line-height: .95; }
+.tool-result-hero span { color: #e3be3d; font-size: 13px; font-weight: 800; }
+.tool-result-list { overflow: hidden; margin: 0 0 16px; border: 1px solid #343636; border-radius: 14px; background: rgba(25,27,28,.8); }
+.tool-result-list div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-bottom: 1px solid #343636; }
+.tool-result-list div:last-child { border-bottom: 0; }
+.tool-result-list span { color: #999b94; font-size: 12px; }
+.tool-result-list strong { font-size: 14px; text-align: right; }
+.tool-fineprint { color: #8f9088 !important; font-size: 12px !important; }
+
+.caliper { position: fixed; inset: 0; z-index: 30; width: var(--app-width); height: var(--app-height); overflow: hidden; background: #e9ebe4; touch-action: none; }
+.caliper-panel { position: absolute; top: 0; right: 0; left: 0; z-index: 3; padding: calc(var(--safe-top) + 10px) 16px 8px; background: #0d0f10; border-bottom: 1px solid #2c2f30; }
+.tool-panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; color: #b8bab6; font-size: 12px; font-weight: 700; letter-spacing: .035em; }
+.tool-panel-header button { padding: 0; border: 0; background: transparent; color: #e2bf43; font-size: 13px; font-weight: 700; }
+.tool-step-count { display: flex; align-items: center; gap: 10px; margin: 0 0 2px; color: #e3be3d; font-size: 10px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
+.tool-dots { display: inline-flex; gap: 4px; }
+.tool-dots i { width: 7px; height: 7px; border: 1px solid #575949; border-radius: 50%; }
+.tool-dots i.done { border-color: #e3be3d; background: #e3be3d; }
+.tool-dots i.now { border-color: #f4d45b; box-shadow: 0 0 0 2px rgba(227,190,61,.3); }
+.tool-title { margin: 0 0 2px; font-size: 22px; letter-spacing: -.04em; }
+.tool-step { margin: 0 0 6px; color: #afb0aa; font-size: 12.5px; line-height: 1.35; }
+.tool-measure-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tool-readout { display: grid; gap: 1px; }
+.tool-readout strong { color: #f5f3e7; font-size: 28px; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.tool-readout span { color: #60c8ff; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tool-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin: 4px 0; }
+.tool-actions .action-button { min-height: 40px; }
+.tool-actions .action-button:disabled { opacity: .55; cursor: default; }
+.plain-button.outline { min-height: 40px; padding: 0 12px; border: 1px solid #4a4c4c; border-radius: 11px; color: #f0f0e9; }
+.tool-matches { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 2px; }
+.tool-matches div { display: grid; padding: 5px 9px; border: 1px solid #343636; border-radius: 9px; background: #17191a; }
+.tool-matches div.best { border-color: #60c8ff; }
+.tool-matches strong { font-size: 13px; }
+.tool-matches span { color: #999b94; font-size: 10.5px; }
+.tool-pitch { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; gap: 8px; margin: 4px 0 2px; text-align: center; }
+.tool-pitch button { height: 40px; border: 1px solid #4a4c4c; border-radius: 50%; background: #181a1b; color: #f0f0e9; font-size: 20px; }
+.tool-pitch strong { display: block; font-size: 14px; }
+.tool-pitch span { color: #60c8ff; font-size: 11px; font-weight: 800; }
+.caliper-fine { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 6px; color: #8f9088; font-size: 11px; font-weight: 750; }
+.caliper-fine button { width: 36px; height: 36px; padding: 0; border: 1px solid #4a4c4c; border-radius: 50%; background: #181a1b; color: #f0f0e9; font-size: 20px; line-height: 1; }
+.caliper-strip { position: absolute; right: 0; left: 0; z-index: 2; height: 58px; background: #1b2731; border-bottom: 2px solid #0b72d0; touch-action: none; cursor: ew-resize; }
+.caliper-strip-hint { position: absolute; top: 2px; left: 50%; color: rgba(200,226,245,.4); font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
+.caliper-knob { position: absolute; top: 15px; left: -17px; width: 34px; height: 34px; border: 2px solid #60c8ff; border-radius: 50%; background: rgba(11,114,208,.35); pointer-events: none; }
+.caliper-knob.active { background: #60c8ff; }
+.caliper-field { position: absolute; right: 0; bottom: 0; left: 0; pointer-events: none; }
+.caliper-gap { position: absolute; top: 0; bottom: 0; background: rgba(11,114,208,.07); }
+.caliper-comb { position: absolute; top: 0; left: 0; }
+.caliper-comb line { stroke: #0b72d0; stroke-width: 1; opacity: .8; }
+.caliper-jaw { position: absolute; bottom: 0; left: -1px; z-index: 1; width: 2px; background: #0b5fae; box-shadow: 0 0 0 .5px rgba(255,255,255,.7); pointer-events: none; }
+.caliper-jaw.active { background: #0b72d0; }
